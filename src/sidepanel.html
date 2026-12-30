@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lightbeam Recorder</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body class="view-split">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="statusDot"></span>
+      <div>
+        <div class="brand-title">Lightbeam IDE</div>
+        <div class="brand-sub" id="statusText">Idle · Ready to record</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="view-switch" role="group" aria-label="Layout mode">
+        <button class="view-btn active" data-view="split" title="Timeline + Code IDE">Split</button>
+        <button class="view-btn" data-view="timeline" title="Timeline only">Steps</button>
+        <button class="view-btn" data-view="ide" title="Full-height Code IDE">Code</button>
+      </div>
+      <button class="btn btn-ghost btn-xs" id="settingsToggleBtn" title="Recorder settings">⚙</button>
+    </div>
+  </header>
+
+  <section id="settingsPanel" class="settings-panel hidden">
+    <div class="settings-grid">
+      <label class="setting-row">
+        <span>Default Script</span>
+        <select id="settingDefaultFormat" class="input input-sm">
+          <option value="js">Lightbeam (.js)</option>
+          <option value="pw">Playwright (.spec.ts)</option>
+          <option value="wpt">WebPageTest (.wpt)</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>Selector Priority</span>
+        <select id="settingSelectorMode" class="input input-sm">
+          <option value="auto">Smart Auto (TestID → ID → ARIA → CSS)</option>
+          <option value="aria">Semantic / ARIA first</option>
+          <option value="id">ID first</option>
+          <option value="css">Strict CSS path</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>Custom Test Attr</span>
+        <input id="settingCustomAttr" class="input input-sm" type="text" placeholder="data-testid" />
+      </label>
+      <div class="setting-checks">
+        <label class="check-row">
+          <input type="checkbox" id="settingCaptureKeys" />
+          <span>Record Enter / Escape</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="settingWptWait" />
+          <span>WPT clickAndWait</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <button class="btn btn-primary" id="recordBtn">● Record</button>
+    <button class="btn btn-secondary hidden" id="pauseBtn">❚❚ Pause</button>
+    <button class="btn btn-danger hidden" id="stopBtn">■ Stop</button>
+    <button class="btn btn-secondary" id="replayBtn" title="Replay script in active tab">▶ Replay</button>
+    <button class="btn btn-ghost btn-sm" id="clearBtn" title="Clear all steps">Clear</button>
+  </section>
+
+  <section class="step-toolbar" id="stepToolbar">
+    <input
+      id="newStepName"
+      class="input input-sm"
+      type="text"
+      placeholder="Next step name (e.g. Checkout)"
+    />
+    <button class="btn btn-secondary btn-sm" id="addStepBtn">+ Step</button>
+    <button class="btn btn-ghost btn-sm" id="addWaitBtn" title="Add 1s wait">+ 1s</button>
+  </section>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main class="timeline" id="timeline"></main>
+
+  <section class="output-panel" id="outputPanel">
+    <div class="output-header">
+      <div class="tabs">
+        <button class="tab active" data-format="js">Lightbeam (.js)</button>
+        <button class="tab" data-format="pw">Playwright (.spec.ts)</button>
+        <button class="tab" data-format="wpt">WPT (.wpt)</button>
+      </div>
+      <div class="output-actions">
+        <button class="btn btn-ghost btn-xs hidden" id="syncBtn" title="Reset editor from recorded steps">Sync</button>
+        <button class="btn btn-ghost btn-xs" id="copyCliBtn" title="Copy lightbeam CLI command">CLI</button>
+        <button class="btn btn-ghost btn-xs" id="copyCodeBtn">Copy</button>
+        <button class="btn btn-primary btn-xs" id="downloadBtn">Save</button>
+      </div>
+    </div>
+
+    <div class="ide-wrap">
+      <div class="ide-gutter" id="ideGutter" aria-hidden="true">1</div>
+      <textarea
+        id="codeEditor"
+        class="ide-editor"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        placeholder="Record interactions or write your Lightbeam script directly... (Ctrl+Space for autocomplete)"
+      ></textarea>
+      <div id="acMenu" class="ac-menu hidden"></div>
+    </div>
+
+    <div class="ide-statusbar">
+      <span id="lintStatus" class="lint-ok">✓ Ready</span>
+      <span class="status-right">
+        <span id="editedBadge" class="edited-badge hidden">Edited</span>
+        <span id="cursorPos">Ln 1, Col 1</span>
+      </span>
+    </div>
+  </section>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
